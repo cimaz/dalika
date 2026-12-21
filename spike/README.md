@@ -1,8 +1,9 @@
 # Phase 1: spike
 
-Two tests on the PC that runs ETS2: reading telemetry with Python, and sending commands with TruckTel.
+Two tests on the PC that runs ETS2: reading the telemetry, first with a small script and then with the
+server itself (A), and sending commands with TruckTel (B).
 
-Both start in English. For Greek, run the script with `--lang el`, and press «Ελληνικά» on the test page.
+Both start in English. For Greek, add `--lang el` to the script or the server, and press «Ελληνικά» on the page.
 
 ## Which fork of scs-sdk-plugin
 
@@ -24,7 +25,12 @@ In Steam: right-click ETS2 → Manage → Browse local files. Then create a `plu
 
 **Linux with Proton:** `read_telemetry.py` will not find the memory, because it stays inside Wine. Turn Proton off for ETS2 (Properties → Compatibility) so that Steam downloads the native version.
 
-## Test A: speed, rpm, gear
+## Test A: the telemetry
+
+Two parts. A1 confirms that the plugin loads and that the offsets are right; A2 then checks
+every reading the dashboard shows, with the server reading the game for real.
+
+### A1: speed, rpm, gear
 
 1. Download the zip for your system from the [releases](https://github.com/truckermudgeon/scs-sdk-plugin/releases) and put the file named in the table into the `plugins` folder.
 2. Start the game and click OK on the "advanced SDK features" message. It appears every time the game starts.
@@ -54,6 +60,57 @@ Connected: ETS2, telemetry 1.19, plugin revision 12
 | `FROZEN DATA` | The game probably closed unexpectedly, and the last values were left behind. |
 | `The plugin has revision ...` | A different fork is installed, with a different layout. |
 
+### A2: the whole dashboard
+
+`server/scs_bridge.py` reads the same memory as the script above, but all of it: about sixty
+values. They are written from the plugin's layout and were only ever checked against a memory
+image built by hand on Linux, so every one of them is still a guess until this test.
+
+1. Leave the plugin in place, start the game and get in the truck.
+2. In the project's main folder, **without** `--mock`:
+
+   ```
+   py server\main.py          (Windows)
+   python3 server/main.py     (Linux, native, not Proton)
+   ```
+
+   It prints `Reading the game through scs-sdk-plugin.`, the two addresses, and then, as soon as
+   the game sends its first frame, `The game is sending data: ETS2, telemetry 1.19, plugin revision 12.`
+
+3. Open the dashboard on the tablet, at the printed address. The buttons are refused in this test
+   (`The buttons are not connected to the game.`): that is test B's job.
+
+Then compare, reading by reading. The game's own numbers are in the cab, in the route advisor,
+and in the truck's service screen.
+
+| # | On the page | Compare with | Result |
+| --- | --- | --- | --- |
+| 1 | Speed, rpm, gear | the cab's dials, as in A1 | |
+| 2 | Speed limit, and the red arc on the speedometer | the sign in the route advisor | |
+| 3 | Cruise control: the set speed, and the lamp going out when you brake | the cab | |
+| 4 | Lights: parking, low, high, beacon, hazard, indicators | the cab's lamps, each one in turn | |
+| 5 | Park brake, engine brake, retarder step, diff lock, lift axle, wipers, trailer | the cab's lamps and the stalks | |
+| 6 | Fuel and AdBlue: litres, the bar, the warning lamp, the range | the gauges in the cab | |
+| 7 | Average use, in L/100 km | **a guess:** the game reports litres per kilometre. 25 to 40 is plausible; 0.3 means the conversion is wrong | |
+| 8 | Damage: engine, transmission, cabin, chassis, wheels | the percentages on the truck's service screen | |
+| 9 | Odometer | the cab | |
+| 10 | Time, with the day of the week | **a guess:** the game's clock. If the hour is right but the day is wrong, the clock does not count from a Monday | |
+| 11 | Rest | the rest timer in the HUD. A profile without fatigue shows a dash | |
+| 12 | The job: cargo, tonnes, cities, income, total distance | the job in the route advisor | |
+| 13 | The job's bar and the arrival time | the distance and ETA in the route advisor, as you drive | |
+| 14 | Deliver the job: the job panel disappears, and comes back with the next one | **a guess:** the game's own "job running" flag | |
+| 15 | Press Esc: the page says the game is paused and keeps the last values | — | |
+| 16 | Quit to the main menu, and then the game: the page waits for the game, and the terminal prints `The game stopped sending data.` | — | |
+
+**It passed if** every number matches the game, and rows 7, 10 and 14 behave as described: those three
+are the ones the code cannot get right by reasoning alone.
+
+| Message | What it means |
+| --- | --- |
+| The page waits for the game, and nothing is printed | Same as `Waiting for the game...` in A1: the plugin did not load. |
+| `The plugin has revision ...` | A plugin with a different layout. The server shows the truck as not connected on purpose: the numbers would be wrong. |
+| `The game stopped sending data.` while you are driving | The memory froze for more than 3 seconds without the game being paused. If it keeps happening while the game runs, the cause is the plugin, not the server. |
+
 ## Test B: TruckTel, through the dashboard's buttons
 
 The dashboard's Controls view sends its commands through our server to TruckTel, which passes them to the game. So this test also tries the real buttons.
@@ -76,8 +133,8 @@ The dashboard's Controls view sends its commands through our server to TruckTel,
 4. In the project's main folder, start the server with the buttons going to TruckTel:
 
    ```
-   py server\main.py --mock --input trucktel          (Windows)
-   python3 server/main.py --mock --input trucktel     (Linux)
+   py server\main.py --input trucktel          (Windows)
+   python3 server/main.py --input trucktel     (Linux)
    ```
 
    It should print `TruckTel is answering, with every input the buttons need.`
@@ -86,7 +143,7 @@ The dashboard's Controls view sends its commands through our server to TruckTel,
 
 Open the dashboard on the **tablet**, as in the main README, and press "Controls" at the bottom right. Do not use a browser on the same PC: the game loses focus, and TruckTel discards presses that have been waiting for more than 2 seconds.
 
-The gauges and the buttons' lights still show the **simulated** truck, because the connection to the game's telemetry is not written yet. Judge every step by the game's screen.
+After test A the gauges and the buttons' lights show the real truck, so a button's LED is the game's own answer to it. Add `--mock` instead if you want to try the buttons with the game closed; the page then shows the simulated truck and judges nothing.
 
 | # | Action | Expected in the game | Result |
 | --- | --- | --- | --- |

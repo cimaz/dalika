@@ -93,8 +93,8 @@ server/mock.py: simulated truck, stands in for the game when run with --mock
 Done: gauges view, controls view (19 commands), mock truck, TruckTel input, English/Greek, `server/scs_bridge.py` (checked only against a hand-built memory image on Linux, never against the game).
 
 Next:
-1. The owner runs test A (`spike/README.md`) on Windows to confirm the plugin and the offsets.
-2. Run `py server\main.py` with the game and check every reading against the dashboard in the cab. Three things are guesses until then: that the game's clock counts minutes from a Monday (`time_min`), that `on_job` is enough to tell whether a job is running, and that `fuelAvgConsumption` is litres per kilometre.
+1. The owner runs test A on Windows (`spike/README.md`): A1 confirms the plugin and the offsets, A2 checks every reading of `scs_bridge.py` against the dashboard in the cab.
+2. Three readings are guesses until A2 says otherwise: that the game's clock counts minutes from a Monday (`time_min`), that `on_job` is enough to tell whether a job is running, and that `fuelAvgConsumption` is litres per kilometre.
 3. Test B in the real game, then decide how commands are sent: TruckTel, our own C++ plugin, or keyboard simulation.
 
 Still open: ETS2 only or ATS as well (mph, gallons), themes per truck brand, an icon of its own (`web/icon.svg` is a placeholder), and a script that copies the plugins into the game folder.
