@@ -4,20 +4,21 @@ Turns a tablet into a dashboard for Euro Truck Simulator 2. A small server runs 
 
 The name comes from *νταλίκα* (dalika), the Greek word for an articulated lorry.
 
-**Status:** gauges and buttons work on a simulated truck. The buttons can already drive the real game through TruckTel; the gauges cannot read the game yet. The Phase 1 tests are in [spike/README.md](spike/README.md).
+**Status:** gauges and buttons work on a simulated truck. Both the reading of the real game and the buttons are written, but nothing has been tried against the game itself yet. The Phase 1 tests are in [spike/README.md](spike/README.md).
 
 ## Getting started
 
 All you need is Python 3.8 or newer. In the project folder:
 
 ```
-py server\main.py --mock          (Windows)
-python3 server/main.py --mock     (Linux)
+py server\main.py --mock          (Windows, simulated truck)
+python3 server/main.py --mock     (Linux, simulated truck)
+py server\main.py                 (Windows, the real game)
 ```
 
 On the tablet, open the address it prints, e.g. `http://192.168.1.20:8090/`. The PC and the tablet must be on the same network. If Windows Firewall asks about Python, allow it on private networks.
 
-The simulated trip takes about two minutes, lights up every indicator, and then starts over.
+The simulated trip takes about two minutes, lights up every indicator, and then starts over. Without `--mock` the server reads the real game instead, which needs the plugin below; until the game sends anything, the page waits for it.
 
 | Option | What it does |
 | --- | --- |
@@ -37,14 +38,23 @@ The simulated trip takes about two minutes, lights up every indicator, and then 
 
 With `--mock` alone, the buttons change the simulated truck until its trip starts over.
 
+### Reading the real game
+
+The gauges read the game through [scs-sdk-plugin](https://github.com/truckermudgeon/scs-sdk-plugin) (the truckermudgeon fork, v1.12.1), which writes its telemetry into shared memory:
+
+1. Copy the plugin's DLL into the game's `bin/win_x64/plugins` folder, as in [spike/README.md](spike/README.md), test A.
+2. Start the game and click OK on the SDK message, then run `py server\main.py`.
+
+The server reads the memory 20 times a second and prints a line when the game appears or goes away. If the plugin is ever updated to a layout the server does not know, it says so and shows the truck as not connected, rather than printing wrong numbers.
+
 ### Driving the real game
 
 The game takes commands only from a plugin. For now that is [TruckTel](https://github.com/jvanstraten/TruckTel):
 
 1. Install TruckTel as in [spike/README.md](spike/README.md), test B, and copy `trucktel/dalika` into the game's `plugins/trucktel` folder.
-2. Start the game, then run `py server\main.py --mock --input trucktel`.
+2. Start the game, then run `py server\main.py --input trucktel`.
 
-The gauges and the buttons' lights still show the simulated truck until the connection to the game's telemetry is written.
+Telemetry can only be read, so without `--input trucktel` the buttons are refused and show their red border.
 
 Anyone on the same network who opens the page can press the buttons, so use it on your home network only.
 
@@ -66,6 +76,7 @@ The page texts are in `web/i18n.js` and the terminal messages in `server/texts.p
 | `server/texts.py` | Terminal messages in English and Greek |
 | `server/controls.py` | The list of commands, and sending them to TruckTel |
 | `server/mock.py` | Simulated truck. Its `snapshot()` defines the data format |
+| `server/scs_bridge.py` | The real truck, read from scs-sdk-plugin's shared memory |
 | `web/` | Connection, gauges, indicator lights, shared colours |
 | `web/controls.js` | The buttons: tap, hold and release |
 | `web/i18n.js` | Page texts in English and Greek |

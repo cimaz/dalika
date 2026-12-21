@@ -7,6 +7,7 @@ import sys
 from controls import TruckTelInput
 from httpd import Server
 from mock import MockBridge
+from scs_bridge import ScsBridge
 from texts import TEXTS, set_language, t
 
 
@@ -28,17 +29,15 @@ def main():
     parser.add_argument("--port", type=int, default=8090, help="port (8090)")
     parser.add_argument("--hz", type=float, default=20, help="updates per second (20)")
     parser.add_argument("--input", choices=("trucktel",),
-                        help="send the buttons to the game through TruckTel (default with --mock: the simulated truck)")
+                        help="send the buttons to the game through TruckTel (default: the simulated truck with --mock, otherwise the buttons are refused)")
     parser.add_argument("--trucktel-port", type=int, default=8091, help="TruckTel's port (8091)")
     parser.add_argument("--lang", choices=TEXTS, default="en", help="language of the terminal messages (en)")
     args = parser.parse_args()
     set_language(args.lang)
     if args.hz <= 0:
         parser.error(t("bad_hz"))
-    if not args.mock:
-        parser.error(t("mock_only"))
 
-    truck = MockBridge()
+    truck = MockBridge() if args.mock else ScsBridge()
     controls = TruckTelInput(args.trucktel_port) if args.input == "trucktel" else truck
     try:
         server = Server(args.port, truck, args.hz, controls)
@@ -46,11 +45,13 @@ def main():
         print(t("port_failed", port=args.port, error=error))
         return 1
 
-    print(t("mock"))
+    print(t("mock" if args.mock else "game"))
     print("  " + t("this_pc", url=f"http://localhost:{args.port}/"))
     address = lan_address()
     if address:
         print("  " + t("tablet", url=f"http://{address}:{args.port}/"))
+    if args.input != "trucktel" and not args.mock:
+        print(t("input_none"))
     if args.input == "trucktel":
         print(t("input_trucktel", port=args.trucktel_port))
         missing = controls.missing_inputs()

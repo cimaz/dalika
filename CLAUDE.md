@@ -28,9 +28,11 @@ py server\main.py --mock                      (Windows)
 python3 server/main.py --mock                 (Linux)
 python3 server/main.py --mock --input trucktel   buttons go to the real game through TruckTel
 python3 server/main.py --mock --lang el          Greek terminal messages
+py server\main.py                                the real game, gauges only
+py server\main.py --input trucktel               the real game, gauges and buttons
 ```
 
-Open `http://localhost:8090/` (or the LAN address it prints, on the tablet). Without `--mock` the server refuses to start, because `server/scs_bridge.py` does not exist yet.
+Open `http://localhost:8090/` (or the LAN address it prints, on the tablet). Without `--mock` the server reads the shared memory of scs-sdk-plugin; it starts even with the game closed and the page waits for it.
 
 There is no automated test suite. To check a change:
 
@@ -41,7 +43,7 @@ There is no automated test suite. To check a change:
 ## How it fits together
 
 ```
-ETS2 ── scs-sdk-plugin (shared memory) ──> server/scs_bridge.py (not written yet)
+ETS2 ── scs-sdk-plugin (shared memory) ──> server/scs_bridge.py
      └─ TruckTel plugin (REST, 8091) <──── server/controls.py
                                               │
 server/httpd.py: page files, /api/state, WebSocket /ws ──> tablet (web/ + panels/)
@@ -53,6 +55,7 @@ server/mock.py: simulated truck, stands in for the game when run with --mock
 | `server/main.py` | Startup and options |
 | `server/httpd.py` | HTTP server and a hand-written WebSocket (RFC 6455). Sends the state 20 times a second; receives `{"command", "action"}` and answers `{"result": {...}}` |
 | `server/mock.py` | Simulated truck. **`snapshot()` defines the data format**: the real bridge must return exactly the same keys, all of which exist in scs-sdk-plugin |
+| `server/scs_bridge.py` | The real truck: reads scs-sdk-plugin's shared memory and returns the same keys. `FIELDS` holds the offsets of layout revision 12; `command()` always refuses, because telemetry cannot press anything |
 | `server/controls.py` | `COMMANDS`: our command names → TruckTel semantical input names. `TruckTelInput` sends them |
 | `server/texts.py` | Terminal messages, English and Greek |
 | `web/app.js` | Connection, reconnecting, views, language, notes |
@@ -87,11 +90,11 @@ server/mock.py: simulated truck, stands in for the game when run with --mock
 
 ## Status and next steps
 
-Done: gauges view, controls view (19 commands), mock truck, TruckTel input, English/Greek.
+Done: gauges view, controls view (19 commands), mock truck, TruckTel input, English/Greek, `server/scs_bridge.py` (checked only against a hand-built memory image on Linux, never against the game).
 
 Next:
 1. The owner runs test A (`spike/README.md`) on Windows to confirm the plugin and the offsets.
-2. Write `server/scs_bridge.py`: read the shared memory and return the same keys as `MockBridge.snapshot()`. Then the server can start without `--mock`.
+2. Run `py server\main.py` with the game and check every reading against the dashboard in the cab. Three things are guesses until then: that the game's clock counts minutes from a Monday (`time_min`), that `on_job` is enough to tell whether a job is running, and that `fuelAvgConsumption` is litres per kilometre.
 3. Test B in the real game, then decide how commands are sent: TruckTel, our own C++ plugin, or keyboard simulation.
 
 Still open: ETS2 only or ATS as well (mph, gallons), themes per truck brand, an icon of its own (`web/icon.svg` is a placeholder), and a script that copies the plugins into the game folder.
