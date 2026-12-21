@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Plugin binaries: downloaded from their own releases, not kept here
+*.dll
+*.so
+*.zip
+
+# Logs that TruckTel writes if you test from this folder
+log.txt
+
+# Editors and systems
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini

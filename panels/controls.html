@@ -1,0 +1,102 @@
+<!-- Controls panel. Buttons: data-command and data-hold (web/controls.js); the LED on a
+     button lights from data-lamp, as in web/widgets.js. Colours: green, blue, amber, red. -->
+<style>
+  .controls { height: 100%; display: grid; grid-template-rows: auto repeat(3, minmax(0, 1fr)); gap: 1rem; padding: 1.2rem 1.5rem .4rem; }
+
+  .controls .strip { display: flex; align-items: center; gap: 3rem; min-height: 5.5rem; }
+  .controls .strip > div { display: grid; }
+  .controls .strip b { font-size: 3.4rem; line-height: 1; font-weight: 600; }
+  .controls .strip small { font-size: 1rem; color: var(--muted); }
+  .controls .strip .speed b { font-size: 4.6rem; }
+  .controls .sign { width: 5.4rem; height: 5.4rem; display: grid; place-items: center; border-radius: 50%; border: .75rem solid #cf2f22; background: #fff; color: #111; font-size: 2.3rem; font-weight: 700; }
+  .controls .strip .set { color: var(--lamp-off); }
+  .controls .strip .set.on { color: var(--green); }
+
+  .controls .row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .8rem; }
+  .controls .horn { grid-column: span 3; }
+
+  .controls .key {
+    position: relative;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: .6rem;
+    padding: 1.4rem .4rem .8rem;
+    font: inherit;
+    font-size: 1.15rem;
+    line-height: 1.15;
+    text-align: center;
+    color: var(--text);
+    background: var(--well);
+    border: 2px solid transparent;
+    border-radius: .7rem;
+    box-shadow: inset 0 -.35rem 0 rgb(0 0 0 / .25);
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    transition: background-color .8s, color .8s;
+  }
+  .controls .key svg { width: 3.2rem; height: 3.2rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .controls .key .solid { fill: currentColor; }
+  .controls .key .glyph { font-size: 3rem; line-height: 3.2rem; font-weight: 600; }
+  .controls .key:active, .controls .key.pressed { transform: translateY(.15rem); box-shadow: inset 0 -.15rem 0 rgb(0 0 0 / .25); }
+  .controls .key:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+  .controls .key.failed { border-color: var(--red); }
+
+  /* The switch's LED: lit when the game reports the function as on. */
+  .controls .led { position: absolute; top: .6rem; left: 50%; width: 2.6rem; height: .35rem; margin-left: -1.3rem; border-radius: .2rem; background: var(--lamp-off); }
+  .controls .green { --tone: var(--green); }
+  .controls .blue { --tone: var(--blue); }
+  .controls .amber { --tone: var(--amber); }
+  .controls .red { --tone: var(--red); }
+  .controls .on .led { background: var(--tone); box-shadow: 0 0 .7rem var(--tone); }
+  .controls .on svg { color: var(--tone); }
+
+  @media (orientation: portrait) {
+    .controls { grid-template-rows: auto repeat(3, minmax(0, 1fr)); gap: 1.4rem; }
+    .controls .strip { gap: 2rem; }
+    .controls .row { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8rem; }
+    .controls .row > :last-child:nth-child(7) { grid-column: span 2; }
+    .controls .horn { grid-column: span 4; }
+    .controls .key { font-size: 1rem; }
+    .controls .key svg { width: 2.6rem; height: 2.6rem; }
+  }
+</style>
+
+<div class="controls">
+  <div class="strip">
+    <div class="speed"><b data-text="truck.speed_kmh" data-format="speed"></b><small>km/h</small></div>
+    <div><b data-text="truck.gear" data-format="gear"></b><small data-i18n="gear"></small></div>
+    <div class="sign" data-show="truck.limit_kmh" data-text="truck.limit_kmh" data-format="int"></div>
+    <div class="set" data-lamp="truck.cruise_kmh"><b data-text="truck.cruise_kmh" data-format="int"></b><small data-i18n="cruise"></small></div>
+    <div data-show="truck.retarder_steps"><b><span data-text="truck.retarder"></span>/<span data-text="truck.retarder_steps"></span></b><small data-i18n="retarder"></small></div>
+  </div>
+
+  <div class="row">
+    <button class="key green" type="button" data-command="left" data-lamp="lights.left_on" data-i18n-label="left"><i class="led"></i><svg viewBox="0 0 24 24"><path class="solid" d="M11 4 3 12l8 8v-5h10V9H11Z"/></svg></button>
+    <button class="key green" type="button" data-command="lights" data-lamp="lights.parking"><i class="led"></i><svg viewBox="0 0 24 24"><path d="M13 6c5 0 9 2 9 6s-4 6-9 6c-1.500-4-1.500-8 0-12ZM9 7l-7 2.500M8 11l-6 2.500M8.500 15l-6.500 2.500"/></svg><span data-i18n="lights"></span></button>
+    <button class="key blue" type="button" data-command="high_beam" data-lamp="lights.high"><i class="led"></i><svg viewBox="0 0 24 24"><path class="solid" d="M13 6c5 0 9 2 9 6s-4 6-9 6c-1.500-4-1.500-8 0-12Z"/><path d="M9 7H2M8 10.500H2M8 14H2M9 17.500H2"/></svg><span data-i18n="highBeam"></span></button>
+    <button class="key red" type="button" data-command="hazard" data-lamp="lights.hazard"><i class="led"></i><svg viewBox="0 0 24 24"><path d="M12 3 2 20h20ZM12 9.500 7.500 17h9Z"/></svg><span data-i18n="hazard"></span></button>
+    <button class="key amber" type="button" data-command="beacon" data-lamp="lights.beacon"><i class="led"></i><svg viewBox="0 0 24 24"><path class="solid" d="M7 17v-4a5 5 0 0 1 10 0v4Z"/><path d="M4 21h16M12 2v3M4.500 5l2 2M19.500 5l-2 2"/></svg><span data-i18n="beacon"></span></button>
+    <button class="key green" type="button" data-command="wipers" data-lamp="truck.wipers"><i class="led"></i><svg viewBox="0 0 24 24"><path d="M2 8c6-4.500 14-4.500 20 0l-3.500 8c-4-2.500-9-2.500-13 0ZM12 20 7 8.500"/></svg><span data-i18n="wipers"></span></button>
+    <button class="key green" type="button" data-command="right" data-lamp="lights.right_on" data-i18n-label="right"><i class="led"></i><svg viewBox="0 0 24 24"><path class="solid" d="m13 4 8 8-8 8v-5H3V9h10Z"/></svg></button>
+  </div>
+
+  <div class="row">
+    <button class="key green" type="button" data-command="cruise" data-lamp="truck.cruise_kmh"><i class="led"></i><svg viewBox="0 0 24 24"><path d="M3.500 17a8.500 8.500 0 1 1 17 0M12 17l4.500-5.500M6 12.500l1.500 1M12 8.500v2M18 12.500l-1.500 1"/></svg><span data-i18n="cruise"></span></button>
+    <button class="key" type="button" data-command="cruise_down"><b class="glyph">−</b><span data-i18n="cruiseDown"></span></button>
+    <button class="key" type="button" data-command="cruise_up"><b class="glyph">+</b><span data-i18n="cruiseUp"></span></button>
+    <button class="key" type="button" data-command="cruise_resume"><svg viewBox="0 0 24 24"><path d="M19.500 13A7.500 7.500 0 1 1 17 7.400M18 3v5h-5"/></svg><span data-i18n="resume"></span></button>
+    <button class="key" type="button" data-command="retarder_down"><b class="glyph">−</b><span data-i18n="retarderDown"></span></button>
+    <button class="key" type="button" data-command="retarder_up"><b class="glyph">+</b><span data-i18n="retarderUp"></span></button>
+    <button class="key green" type="button" data-command="engine_brake" data-lamp="truck.motor_brake"><i class="led"></i><svg viewBox="0 0 24 24"><path d="M6 8h3l2-2h5l2 3h2v7h-2l-2 2H9l-3-3ZM3 9v6M11 3h4"/></svg><span data-i18n="motorBrake"></span></button>
+  </div>
+
+  <div class="row">
+    <button class="key red" type="button" data-command="park_brake" data-lamp="truck.park_brake"><i class="led"></i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.500"/><path d="M10.500 15.500v-7h2a2 2 0 0 1 0 4h-2M4 5.500a10 10 0 0 0 0 13M20 5.500a10 10 0 0 1 0 13"/></svg><span data-i18n="parkBrake"></span></button>
+    <button class="key amber" type="button" data-command="diff_lock" data-lamp="truck.diff_lock"><i class="led"></i><svg viewBox="0 0 24 24"><path d="M3 4v6M21 4v6M3 7h18M12 7v4M3 16v5M21 16v5M3 18.500h5M16 18.500h5"/><path d="M9 14h6v6H9ZM10.500 14v-1.500a1.500 1.500 0 0 1 3 0V14"/></svg><span data-i18n="diffLock"></span></button>
+    <button class="key amber" type="button" data-command="lift_axle" data-lamp="truck.lift_axle"><i class="led"></i><svg viewBox="0 0 24 24"><circle cx="6" cy="17" r="4"/><circle cx="18" cy="13" r="4"/><path d="M18 7V2M15.500 4.500 18 2l2.500 2.500M2 22h20"/></svg><span data-i18n="liftAxle"></span></button>
+    <button class="key green" type="button" data-command="trailer" data-lamp="truck.trailer"><i class="led"></i><svg viewBox="0 0 24 24"><path d="M1.500 5H15v10H1.500ZM17 8h3l2.500 3.500V15H17Z"/><circle class="solid" cx="5" cy="18" r="1.800"/><circle class="solid" cx="10" cy="18" r="1.800"/><circle class="solid" cx="19.500" cy="18" r="1.800"/></svg><span data-i18n="trailer"></span></button>
+    <button class="key horn" type="button" data-command="horn" data-hold><svg viewBox="0 0 24 24"><path d="M3 9.500v5h3.500L14 19V5L6.500 9.500ZM17.500 9a4 4 0 0 1 0 6M20 6.500a7.500 7.500 0 0 1 0 11"/></svg><span data-i18n="horn"></span></button>
+  </div>
+</div>

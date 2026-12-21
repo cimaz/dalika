@@ -1,0 +1,23 @@
+---
+# TruckTel app for the Phase 1 spike. 8090 stays free for our own server.
+port: 8091
+
+title: ETS tablet spike
+subtitle: Lights and cruise control test
+disable-launcher: true
+
+content-types:
+  - if: .*\.html?
+    then: text/html; charset=utf-8
+
+# Only what the test needs: registering an input can change how the game's own
+# keys behave, so add names one by one. Display names allow only English
+# letters, digits, underscore, space and dot.
+input:
+  binary:
+    light: Light modes
+    hblight: High beams
+    cruiectrl: Cruise control
+    cruiectrlinc: Cruise speed up
+    cruiectrldec: Cruise speed down
+    cruiectrlres: Cruise resume

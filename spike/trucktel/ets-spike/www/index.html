@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TruckTel test</title>
+<style>
+  body { font: 18px system-ui, sans-serif; background: #15181c; color: #eee; margin: 16px; }
+  button { font: inherit; padding: 18px; margin: 4px; min-width: 150px; background: #2b3138; color: inherit; border: 1px solid #555; border-radius: 8px; }
+  pre { font-size: 18px; line-height: 1.6; }
+</style>
+<button id="language"></button>
+<h1 id="title"></h1>
+<div id="buttons"></div>
+<p id="result"></p>
+<pre id="state"></pre>
+<script>
+const TEXTS = {
+  en: {
+    other: "Ελληνικά", title: "TruckTel test", press: "Press a button.", wait: "Waiting for data...",
+    light: "Lights", hblight: "High beam", cruiectrl: "Cruise on/off",
+    cruiectrlinc: "Cruise +", cruiectrldec: "Cruise −", cruiectrlres: "Cruise resume",
+    sent: "sent", rejected: "NOT accepted", silent: "no answer from TruckTel", lost: "Lost connection to TruckTel.",
+    parking: "Parking:", low: "Low beam:", high: "High beam:", cruise: "Cruise:", speed: "Speed:",
+    on: "ON", off: "off", cruiseOff: "off",
+  },
+  el: {
+    other: "English", title: "Δοκιμή TruckTel", press: "Πάτησε ένα κουμπί.", wait: "Περιμένω δεδομένα...",
+    light: "Φώτα", hblight: "Μεγάλη σκάλα", cruiectrl: "Cruise on/off",
+    cruiectrlinc: "Cruise +", cruiectrldec: "Cruise −", cruiectrlres: "Cruise resume",
+    sent: "στάλθηκε", rejected: "ΔΕΝ έγινε δεκτό", silent: "καμία απάντηση από το TruckTel", lost: "Χάθηκε η σύνδεση με το TruckTel.",
+    parking: "Θέσης:", low: "Μεσαία:", high: "Μεγάλα:", cruise: "Cruise:", speed: "Ταχύτητα:",
+    on: "ΑΝΑΜΜΕΝΑ", off: "σβηστά", cruiseOff: "κλειστό",
+  },
+};
+const INPUTS = ["light", "hblight", "cruiectrl", "cruiectrlinc", "cruiectrldec", "cruiectrlres"];
+
+const $ = id => document.getElementById(id);
+const get = async path => (await fetch("/api/rest/" + path, { cache: "no-store" })).json();
+
+let code = "en";
+try { if (localStorage.getItem("language") === "el") code = "el"; } catch { /* no storage */ }
+const t = key => TEXTS[code][key];
+
+const buttons = INPUTS.map(id => {
+  const b = document.createElement("button");
+  b.onclick = async () => {
+    try {
+      const ok = await get("input/press/" + id);
+      $("result").textContent = `${id}: ${ok === true ? t("sent") : `${t("rejected")} (${ok})`}`;
+    } catch { $("result").textContent = `${id}: ${t("silent")}`; }
+  };
+  $("buttons").append(b);
+  return [id, b];
+});
+
+function translate() {
+  document.documentElement.lang = code;
+  document.title = $("title").textContent = t("title");
+  $("language").textContent = t("other");
+  $("result").textContent = t("press");
+  $("state").textContent = t("wait");
+  for (const [id, b] of buttons) b.textContent = t(id);
+}
+$("language").onclick = () => {
+  code = code === "en" ? "el" : "en";
+  try { localStorage.setItem("language", code); } catch { /* no storage */ }
+  translate();
+};
+
+const onOff = v => v === true ? t("on") : v === false ? t("off") : "—";
+const kmh = v => typeof v === "number" ? (v * 3.6).toFixed(0) + " km/h" : "—";
+async function refresh() {
+  try {
+    const d = await get("flat/truck");
+    const cruise = d["truck.cruise_control"];
+    $("state").textContent = [
+      ["parking", onOff(d["truck.light.parking"])],
+      ["low", onOff(d["truck.light.beam.low"])],
+      ["high", onOff(d["truck.light.beam.high"])],
+      ["cruise", cruise === 0 ? t("cruiseOff") : kmh(cruise)],
+      ["speed", kmh(d["truck.speed"])],
+    ].map(([key, value]) => t(key).padEnd(12) + value).join("\n");
+  } catch { $("state").textContent = t("lost"); }
+  setTimeout(refresh, 300);
+}
+translate();
+refresh();
+</script>
+</html>

@@ -1,0 +1,40 @@
+---
+# TruckTel app for the dashboard's buttons. Our server (port 8090) sends the
+# commands here; the tablet never talks to TruckTel directly.
+# Same port as the spike's app, so install only one of the two.
+port: 8091
+
+title: Dalika
+subtitle: Buttons for the tablet
+disable-launcher: true
+
+# Required by TruckTel even though this app serves no pages of its own.
+content-types:
+  - if: .*\.html?
+    then: text/html; charset=utf-8
+
+# Every semantical input in server/controls.py. Registering an input can change
+# how the game's own key for it behaves: if a key stops working, remove its line
+# here, and that button will show as not accepted. Display names allow only
+# English letters, digits, underscore, space and dot.
+input:
+  binary:
+    light: Light modes
+    hblight: High beams
+    lblinker: Left indicator
+    rblinker: Right indicator
+    flasher4way: Hazard lights
+    beacon: Beacon
+    horn: Horn
+    wipers: Wipers
+    cruiectrl: Cruise control
+    cruiectrlinc: Cruise speed up
+    cruiectrldec: Cruise speed down
+    cruiectrlres: Cruise resume
+    retarderup: Retarder up
+    retarderdown: Retarder down
+    engbraketog: Engine brake toggle
+    parkingbrake: Parking brake
+    diflock: Differential lock
+    liftaxle: Lift axle
+    attach: Trailer attach detach
