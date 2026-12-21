@@ -18,7 +18,8 @@ Repository: https://github.com/cimaz/dalika (branch `main`, MIT licence).
 - **Ports:** 8090 for our server. Never 25555 (the Funbit server uses it). TruckTel runs on 8091.
 - **Languages:** English by default, Greek as an option. Every text the user sees exists in both languages:
   - page texts in `web/i18n.js` (`data-i18n` / `data-i18n-label` in the panels),
-  - terminal messages in `server/texts.py` (`--lang el`).
+  - terminal messages in `server/texts.py` (`--lang el`),
+  - the standalone scripts in `spike/` and `tools/` carry their own `TEXTS` dict, because they do not import the server.
 - The README keeps the disclaimer: not affiliated with SCS Software; truck brands are trademarks of their owners.
 
 ## Running it
@@ -67,6 +68,7 @@ server/mock.py: simulated truck, stands in for the game when run with --mock
 | `panels/controls.html` | Controls view, styles scoped under `.controls` |
 | `trucktel/dalika/config.yaml` | TruckTel app: port and the inputs it registers with the game |
 | `spike/` | Phase 1 tests: `read_telemetry.py` (shared memory reader) and the TruckTel test instructions |
+| `tools/install_plugins.py` | Copies both plugins and `trucktel/dalika` into the game's `plugins` folder. Finds the game through Steam's `libraryfolders.vdf`, takes the files loose or out of their zips, shows the plan and asks before writing |
 
 ### Adding things
 
@@ -97,4 +99,4 @@ Next:
 2. Three readings are guesses until A2 says otherwise: that the game's clock counts minutes from a Monday (`time_min`), that `on_job` is enough to tell whether a job is running, and that `fuelAvgConsumption` is litres per kilometre.
 3. Test B in the real game, then decide how commands are sent: TruckTel, our own C++ plugin, or keyboard simulation.
 
-Still open: ETS2 only or ATS as well (mph, gallons), themes per truck brand, an icon of its own (`web/icon.svg` is a placeholder), and a script that copies the plugins into the game folder.
+Still open: ETS2 only or ATS as well (mph, gallons), themes per truck brand, and an icon of its own (`web/icon.svg` is a placeholder).

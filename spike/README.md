@@ -25,6 +25,8 @@ In Steam: right-click ETS2 → Manage → Browse local files. Then create a `plu
 
 **Linux with Proton:** `read_telemetry.py` will not find the memory, because it stays inside Wine. Turn Proton off for ETS2 (Properties → Compatibility) so that Steam downloads the native version.
 
+`tools/install_plugins.py` does this copying for you, once the downloads are in the project's folder: it finds the game through Steam, takes the files out of their zips, shows what it will write and asks before it does. The steps below are still worth reading, because they say what each file is for.
+
 ## Test A: the telemetry
 
 Two parts. A1 confirms that the plugin loads and that the offsets are right; A2 then checks

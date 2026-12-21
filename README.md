@@ -42,8 +42,9 @@ With `--mock` alone, the buttons change the simulated truck until its trip start
 
 The gauges read the game through [scs-sdk-plugin](https://github.com/truckermudgeon/scs-sdk-plugin) (the truckermudgeon fork, v1.12.1), which writes its telemetry into shared memory:
 
-1. Copy the plugin's DLL into the game's `bin/win_x64/plugins` folder, as in [spike/README.md](spike/README.md), test A.
-2. Start the game and click OK on the SDK message, then run `py server\main.py`.
+1. Download the plugin from its [releases](https://github.com/truckermudgeon/scs-sdk-plugin/releases) and leave the zip in this folder.
+2. Run `py tools\install_plugins.py`, which puts it where the game expects it. It shows what it will copy and asks first; `--dry-run` only shows.
+3. Start the game and click OK on the SDK message, then run `py server\main.py`.
 
 The server reads the memory 20 times a second and prints a line when the game appears or goes away. If the plugin is ever updated to a layout the server does not know, it says so and shows the truck as not connected, rather than printing wrong numbers.
 
@@ -51,8 +52,10 @@ The server reads the memory 20 times a second and prints a line when the game ap
 
 The game takes commands only from a plugin. For now that is [TruckTel](https://github.com/jvanstraten/TruckTel):
 
-1. Install TruckTel as in [spike/README.md](spike/README.md), test B, and copy `trucktel/dalika` into the game's `plugins/trucktel` folder.
+1. Download `trucktel.zip` for v0.1.2 from its [releases](https://github.com/jvanstraten/TruckTel/releases), leave it in this folder, and run `py tools\install_plugins.py` again. It also copies `trucktel/dalika`, the list of inputs this project registers with the game.
 2. Start the game, then run `py server\main.py --input trucktel`.
+
+The details, and what to do when a plugin does not load, are in [spike/README.md](spike/README.md), test B.
 
 Telemetry can only be read, so without `--input trucktel` the buttons are refused and show their red border.
 
@@ -83,6 +86,7 @@ The page texts are in `web/i18n.js` and the terminal messages in `server/texts.p
 | `panels/basic.html` | The gauges panel: what it shows and where, without JavaScript |
 | `panels/controls.html` | The controls panel |
 | `trucktel/dalika/` | TruckTel settings: the inputs it registers with the game |
+| `tools/install_plugins.py` | Copies the plugins and these settings into the game's folder |
 
 To add a new reading, put an element with the right `data-*` attribute in a panel. The options are explained at the top of `web/widgets.js` and `web/controls.js`. A new command also needs a line in `server/controls.py`, in `trucktel/dalika/config.yaml`, and in the mock.
 
